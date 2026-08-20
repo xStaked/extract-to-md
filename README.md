@@ -111,3 +111,13 @@ Markdown resultante. Usa `md.js`, o sea verifica exactamente lo que produce el p
 Si la pagina es tuya en Notion, `... -> Export -> Markdown & CSV` sigue siendo mejor
 (exporta desde la fuente, no desde el DOM). La extension es para todo lo demas: Jira,
 Confluence, docs de proveedores, blogs, cualquier pagina sin export.
+
+## Licencia
+
+MIT — ver [LICENSE](LICENSE).
+
+Librerias incluidas en `lib/`, todas MIT y con su copyright original:
+
+- [Turndown](https://github.com/mixmark-io/turndown) 7.2.0 — (c) Dom Christie
+- [turndown-plugin-gfm](https://github.com/mixmark-io/turndown-plugin-gfm) 1.0.2 — (c) Dom Christie
+- [JSZip](https://github.com/Stuk/jszip) 3.10.1 — (c) Stuart Knightley
