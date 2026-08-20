@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Extract to MD",
+  "version": "0.2.0",
+  "description": "Extrae el texto y las imagenes de la pagina actual a Markdown: copiar, .md o .zip con /images.",
+  "permissions": ["activeTab", "scripting", "downloads"],
+  "host_permissions": ["<all_urls>"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Extract to MD",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Ctrl+Shift+M", "mac": "Command+Shift+M" },
+      "description": "Extraer la pagina a Markdown"
+    }
+  }
+}

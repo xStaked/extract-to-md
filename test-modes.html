@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Modos de alcance</title>
+<body>
+<nav>RUIDO-NAV</nav>
+<main>
+  <p id="sel">Texto <b>seleccionado</b> a mano.</p>
+  <p>Otro parrafo del contenido principal que no esta seleccionado, con relleno suficiente
+  para que main sea el contenedor elegido por el modo auto y no caiga al body completo.</p>
+</main>
+<footer>RUIDO-FOOTER</footer>
+
+<h2>Resultado del check</h2><pre id="log"></pre>
+
+<script src="lib/turndown.js"></script>
+<script src="lib/turndown-plugin-gfm.js"></script>
+<script src="md.js"></script>
+<script>
+// extract.js se ejecuta al cargarse, asi que corremos un modo por carga.
+const run = (mode) => new Promise((done) => {
+  window.__x2mdMode = mode;
+  const tag = document.createElement('script');
+  tag.src = 'extract.js?' + mode;              // ?mode: evita la cache entre corridas
+  tag.onload = () => window.__x2md.then((page) => done({ page, md: toMarkdown(page) }));
+  document.body.appendChild(tag);
+});
+
+(async () => {
+  const full = await run('full');
+
+  const range = document.createRange();
+  range.selectNodeContents(document.getElementById('sel'));
+  window.getSelection().removeAllRanges();
+  window.getSelection().addRange(range);
+  const sel = await run('selection');
+
+  const checks = [
+    ['full: contenedor = body', full.page.mode === 'página completa'],
+    ['full: incluye nav y footer', full.md.includes('RUIDO-NAV') && full.md.includes('RUIDO-FOOTER')],
+    ['selección: solo lo seleccionado', sel.md.includes('**seleccionado**') && !sel.md.includes('Otro parrafo')],
+    ['selección: sin nav ni footer', !sel.md.includes('RUIDO-NAV') && !sel.md.includes('RUIDO-FOOTER')],
+    ['selección: etiquetada en el estado', sel.page.mode === 'selección'],
+  ];
+  const failed = checks.filter(([, ok]) => !ok);
+  document.getElementById('log').textContent =
+    checks.map(([n, ok]) => `${ok ? 'PASS' : 'FAIL'}  ${n}`).join('\n') +
+    `\n\n${failed.length ? 'FALLARON: ' + failed.map((f) => f[0]).join(', ') : 'TODO OK'}`;
+})().catch((e) => { document.getElementById('log').textContent = 'ERROR: ' + (e && e.stack || e); });
+</script>

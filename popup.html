@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="popup.css">
+<header>
+  <h1>Extract to MD</h1>
+  <label id="scope-field">
+    <span>Alcance</span>
+    <select id="scope">
+      <option value="auto">Auto</option>
+      <option value="full">Página completa</option>
+      <option value="selection">Selección</option>
+    </select>
+  </label>
+</header>
+
+<p id="status">Extrayendo…</p>
+<ul id="chips" hidden></ul>
+
+<textarea id="out" spellcheck="false" aria-label="Markdown extraído"></textarea>
+
+<footer>
+  <button id="copy" class="primary">Copiar</button>
+  <button id="md">Guardar .md</button>
+  <button id="zip">Guardar .zip</button>
+  <span id="filename"></span>
+</footer>
+
+<script src="lib/turndown.js"></script>
+<script src="lib/turndown-plugin-gfm.js"></script>
+<script src="lib/jszip.min.js"></script>
+<script src="md.js"></script>
+<script src="popup.js"></script>

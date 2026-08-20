@@ -1,0 +1,138 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Catalogo de Productos</title>
+<body>
+<nav><a href="/x">Inicio</a> RUIDO-NAV</nav>
+<main>
+  <h1>Catalogo de Productos</h1>
+  <p>Este es el <strong>contenido principal</strong> con suficiente texto para pasar el umbral
+  de caracteres del extractor. Agregamos varias oraciones de relleno para que el contenedor
+  elegido sea main y no el body completo, que es el camino de fallback.</p>
+
+  <div style="display:none">RUIDO-OCULTO</div>
+  <p>Properties</p>
+  <p>2 more properties</p>
+  <p>ℹ️</p>
+  <p>← Anterior</p>
+  <p>Siguiente →</p>
+  <p>Menú lateral → Administración → Configuración → Pestaña Billing</p>
+  <p><img src="icon.png" width="16" height="16" alt="icono"> <img src="img/logo.png" width="200" height="100" alt="Logo"></p>
+
+  <h2>Sección con tabla HTML</h2>
+  <table><tr><th>SKU</th><th>Producto</th></tr>
+  <tr><td>SKU-001</td><td>Teclado mecanico</td></tr></table>
+
+  <h2>Sección con grid ARIA</h2>
+  <div role="table">
+    <div role="row" class="header-row"><div role="cell">Emisor</div><div role="cell">Estado</div></div>
+    <div role="row"><div role="cell">Servicios Litoral Ltda</div><div role="cell">Activo</div></div>
+  </div>
+
+  <h2>Listas</h2>
+  <div class="notion-text-block">activándose cuando el usuario interactúe con el campo <div style="display:inline-block"><code>Buscador</code></div> del listado.</div>
+  <div class="notion-bulleted_list-block">padre
+    <div class="notion-bulleted_list-block">hijo uno</div>
+    <div class="notion-bulleted_list-block">hijo dos</div>
+  </div>
+  <div class="notion-bulleted_list-block">uno</div>
+  <div class="notion-bulleted_list-block">dos</div>
+  <div class="notion-bulleted_list-block">tres</div>
+  <ul><li>a</li><li>b<ul><li>b.1</li></ul></li></ul>
+  <div class="notion-numbered_list-block"><span class="pseudoBefore" style="--pseudoBefore--content: '1.'"></span>primero</div>
+  <p>Un parrafo corta la secuencia de hermanos, pero Notion sigue numerando.</p>
+  <div class="notion-numbered_list-block"><span class="pseudoBefore" style="--pseudoBefore--content: '3.'"></span>tercero</div>
+  <div class="notion-numbered_list-block"><span class="pseudoBefore" style="--pseudoBefore--content: '4.'"></span>cuarto</div>
+  <div class="notion-divider-block"></div>
+  <details><summary>Ver detalle</summary><p>TOGGLE-CONTENIDO visible tras expandir</p></details>
+  <h2>Colección con scroll interno</h2>
+  <div id="scroller" style="height:150px; overflow-y:auto; border:1px solid #ccc">
+    <div style="height:400px">relleno para que el contenedor tenga scroll propio</div>
+    <div class="notion-table-view">
+      <div id="rows"></div>
+      <!-- Notion pone el encabezado DESPUES de los datos (es sticky) -->
+      <div class="notion-table-view-header-row">
+        <div class="notion-table-view-header-cell">Nombre de la columna</div>
+        <div class="notion-table-view-header-cell">Tipo</div>
+        <div class="notion-table-view-header-cell">Descripción</div>
+        <div class="notion-table-view-header-cell">Formato</div>
+      </div>
+    </div>
+    <div class="notion-collection-view-empty-state">No results</div>
+    <img data-src="img/logo.png" width="200" height="100" alt="Captura lazy">
+  </div>
+  <script>
+    // simula lo que hace Notion: las filas y las imagenes se piden al scrollear
+    // el contenedor interno, no la ventana.
+    document.getElementById('scroller').addEventListener('scroll', () => {
+      const rows = document.getElementById('rows');
+      if (!rows.children.length) {
+        rows.innerHTML = '<div class="notion-table-view-row">' +
+          '<div class="notion-table-view-cell">RFC</div>' +
+          '<div class="notion-table-view-cell"><div>Hash</div><div>Hyperlink</div></div>' +
+          '<div class="notion-table-view-cell">El campo <b>RFC</b> es unico' +
+          '<div>• Solo tiene un RFC asociado</div></div>' +
+          '<div class="notion-table-view-cell">Formato [c_Estado] - [c_CodigoPostal]</div></div>';
+        document.querySelector('.notion-collection-view-empty-state').remove();
+      }
+    });
+  </script>
+  <div><a href="https://www.figma.com/x"><div>Etapas del proyecto</div><div>www.figma.com</div></a></div>
+  <pre><code>codigo()</code></pre>
+</main>
+<footer>RUIDO-FOOTER</footer>
+
+<h2>Resultado del check</h2><pre id="log"></pre>
+
+<script src="lib/turndown.js"></script>
+<script src="lib/turndown-plugin-gfm.js"></script>
+<script src="md.js"></script>
+<script src="extract.js"></script>
+<script>
+// Mismo pipeline que el popup: extract.js sobre esta pagina + Turndown.
+window.addEventListener('error', (e) => { document.getElementById('log').textContent = 'ERROR: ' + e.message; });
+window.__x2md.then((page) => {
+  const md = toMarkdown(page); // exactamente lo que produce el popup
+  const imgs = [...md.matchAll(/!\[[^\]]*\]\(\s*<?([^)>\s]+)>?(?:\s+"[^"]*")?\s*\)/g)].map((m) => m[1]);
+
+  const checks = [
+    ['contenedor = main', page.mode === 'main'],
+    ['descarta nav', !md.includes('RUIDO-NAV')],
+    ['descarta footer', !md.includes('RUIDO-FOOTER')],
+    ['descarta oculto', !md.includes('RUIDO-OCULTO')],
+    ['descarta icono <=32px', !imgs.some((u) => u.includes('icon.png'))],
+    ['conserva imagenes + URL absoluta', imgs.length === 2 && imgs.every((u) => u.startsWith('file:') && u.endsWith('img/logo.png'))],
+    ['scrollea el contenedor interno (filas lazy)', md.includes('| RFC |')],
+    ['tabla de divs tipo Notion', /\|\s*Nombre de la columna\s*\|/.test(md) && md.includes('| RFC |')],
+    ['encabezado primero, no al final', md.indexOf('Nombre de la columna') < md.indexOf('| RFC |')],
+    ['valores apilados con separador', md.includes('Hash · Hyperlink')],
+    ['bullet de celda sin duplicar separador', md.includes('es unico · Solo tiene un RFC') && !md.includes('· •')],
+    ['corchetes sin escapar', md.includes('[c_Estado] - [c_CodigoPostal]')],
+    ['frase con negrita no se corta', md.includes('El campo RFC es unico')],
+    ['sin empty state', !md.includes('No results')],
+    ['descarta cromo de Notion', !/(^|\n)(Properties|2 more properties|ℹ️|← Anterior|Siguiente →)(\n|$)/.test(md)],
+    ['conserva la ruta con flechas', md.includes('Menú lateral → Administración → Configuración → Pestaña Billing')],
+    ['headings preservados', /^## Sección con tabla HTML$/m.test(md)],
+    ['tabla HTML', /\|\s*SKU\s*\|/.test(md) && md.includes('Teclado mecanico')],
+    ['grid ARIA -> tabla', /\|\s*Emisor\s*\|/.test(md) && md.includes('Servicios Litoral Ltda')],
+    ['divs -> una sola lista', /-\s+uno\n-\s+dos\n-\s+tres/.test(md)],
+    ['numeracion que continua (3, 4)', /1\.\s+primero/.test(md) && /3\.\s+tercero\n+\s*4\.\s+cuarto/.test(md)],
+    ['sub-bullets anidados', /-\s+padre\n\s+-\s+hijo uno\n\s+-\s+hijo dos/.test(md)],
+    ['div inline no parte la frase', /campo `Buscador` del listado/.test(md)],
+    ['sin espacio antes de puntuacion', !/ [.,;:]/.test(md)],
+    ['lista anidada', /-\s+b\n\s+-\s+b\.1/.test(md)],
+    ['divider -> hr', md.includes('---')],
+    ['toggle expandido', md.includes('TOGGLE-CONTENIDO')],
+    ['negritas', md.includes('**contenido principal**')],
+    ['code fence', md.includes('```')],
+    ['titulo sin duplicar', (md.match(/^# Catalogo de Productos$/gm) || []).length === 1],
+    ['link de divs en una linea', md.includes('[Etapas del proyecto · www.figma.com](https://www.figma.com/x)')],
+    ['sin espacios al final de linea', !/[ \t]+$/m.test(md)],
+    ['sin hr repetidos', !/---\s*\n\s*---/.test(md)],
+  ];
+  const failed = checks.filter(([, ok]) => !ok);
+  document.getElementById('log').textContent =
+    checks.map(([n, ok]) => `${ok ? 'PASS' : 'FAIL'}  ${n}`).join('\n') +
+    `\n\n${failed.length ? 'FALLARON: ' + failed.map((f) => f[0]).join(', ') : 'TODO OK'}` +
+    `\n\n--- markdown ---\n${md}`;
+}).catch((e) => { document.getElementById('log').textContent = 'ERROR: ' + (e && e.stack || e); });
+</script>
