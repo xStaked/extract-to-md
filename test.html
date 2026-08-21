@@ -3,6 +3,13 @@
 <title>Catalogo de Productos</title>
 <body>
 <nav><a href="/x">Inicio</a> RUIDO-NAV</nav>
+<!-- cromo tipo Notion: el toggle de la sidebar vive dentro de un link que navega -->
+<div class="notion-sidebar">
+  <a href="#navego" class="sidebar-item" onclick="window.__navego = true; return false">
+    <span class="toggle-arrow" aria-expanded="false">&#9656;</span> View of Proyectos
+  </a>
+  <div style="height:120px; overflow-y:auto"><div style="height:900px">relleno de la sidebar</div></div>
+</div>
 <main>
   <h1>Catalogo de Productos</h1>
   <p>Este es el <strong>contenido principal</strong> con suficiente texto para pasar el umbral
@@ -122,6 +129,7 @@ window.__x2md.then((page) => {
     ['lista anidada', /-\s+b\n\s+-\s+b\.1/.test(md)],
     ['divider -> hr', md.includes('---')],
     ['toggle expandido', md.includes('TOGGLE-CONTENIDO')],
+    ['no clickea el cromo de la sidebar', !window.__navego && !location.hash],
     ['negritas', md.includes('**contenido principal**')],
     ['code fence', md.includes('```')],
     ['titulo sin duplicar', (md.match(/^# Catalogo de Productos$/gm) || []).length === 1],

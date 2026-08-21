@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Extract to MD",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Extrae el texto y las imagenes de la pagina actual a Markdown: copiar, .md o .zip con /images.",
   "permissions": ["activeTab", "scripting", "downloads"],
   "host_permissions": ["<all_urls>"],

@@ -10,6 +10,13 @@ window.__x2md = (async () => {
   const ICON_PX = 32;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+  // Cromo de la app: sidebar, breadcrumb, menus. En Notion los items de la sidebar
+  // tambien traen aria-expanded y viven dentro de un <a>: un click ahi navega a otra
+  // pagina y el extractor termina leyendo la que no es. Aca no se toca ni se scrollea.
+  const CHROME = `a[href], nav, [role="navigation"], [role="menu"], [role="menubar"], [role="tablist"],
+    [class*="sidebar" i], [class*="side-bar" i], [class*="topbar" i], [class*="navbar" i],
+    [class*="breadcrumb" i], [class*="menu" i]`;
+
   // --- 1. abrir contenido colapsado (solo acordeones/toggles, no menus) -------
   const expand = () => {
     let n = 0;
@@ -17,7 +24,7 @@ window.__x2md = (async () => {
     const inToggle = '[class*="toggle" i], [class*="accordion" i], [class*="collaps" i], [class*="expand" i]';
     for (const el of document.querySelectorAll('[aria-expanded="false"]')) {
       if (n > 60) break;
-      if (el.closest(inToggle)) { try { el.click(); n++; } catch (e) {} }
+      if (el.closest(inToggle) && !el.closest(CHROME)) { try { el.click(); n++; } catch (e) {} }
     }
     return n;
   };
@@ -28,7 +35,7 @@ window.__x2md = (async () => {
   // nunca se piden y queda el "No results".
   const scrollers = () => [document.scrollingElement, ...document.querySelectorAll('div, main, section')]
     .filter((el) => el && el.scrollHeight > el.clientHeight + 200 && el.clientHeight >= 100 &&
-                    /auto|scroll|overlay/.test(getComputedStyle(el).overflowY))
+                    /auto|scroll|overlay/.test(getComputedStyle(el).overflowY) && !el.closest(CHROME))
     .sort((a, b) => b.scrollHeight - a.scrollHeight)
     .slice(0, 2);
 
